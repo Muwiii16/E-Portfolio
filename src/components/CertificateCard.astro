@@ -1,0 +1,157 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+    cert: CollectionEntry<"certificates">;
+}
+const { cert } = Astro.props;
+const { title, issuer, date, expires, image, url, kind } = cert.data;
+const isCert = kind === "certification";
+
+const monthYear = (d: Date) => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+const Tag = url ? "a" : "div";
+---
+
+<Tag
+    class:list={["cert reveal", { certified: isCert }]}
+    href={url}
+    target={url ? "_blank" : undefined}
+    rel={url ? "noopener" : undefined}
+>
+    {
+        image ? (
+            <img src={image} alt={title} loading="lazy" />
+        ) : (
+            <div class="seal" aria-hidden="true">
+                ✦
+            </div>
+        )
+    }
+    <div class="cert-body">
+        {isCert && <p class="pill mono">✓ Certified</p>}
+        <p class="mono issuer">{issuer}</p>
+        <h3>{title}</h3>
+        <p class="mono date">
+            {isCert ? `Issued ${monthYear(date)}` : monthYear(date)}
+            {expires && ` · valid until ${monthYear(expires)}`}
+            {url && " · verify ↗"}
+        </p>
+    </div>
+</Tag>
+
+<style>
+    .cert {
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+    }
+    a.cert:hover {
+        border-color: var(--accent);
+        transform: translateY(-3px);
+    }
+    img,
+    .seal {
+        aspect-ratio: 4 / 3;
+        width: 100%;
+        border-bottom: 1px solid var(--border);
+    }
+    /* Show the whole image, so square badges and landscape certificates both fit */
+    img {
+        object-fit: contain;
+        padding: 12px;
+        background:
+            radial-gradient(circle at 50% 60%, rgba(124, 58, 237, 0.18), transparent 70%),
+            var(--surface-2);
+    }
+    .seal {
+        display: grid;
+        place-items: center;
+        font-size: 2.4rem;
+        color: var(--accent-soft);
+        background:
+            repeating-linear-gradient(45deg, transparent 0 10px, rgba(124, 58, 237, 0.06) 10px 11px),
+            var(--surface-2);
+    }
+    .cert-body {
+        padding: 16px;
+    }
+    .issuer {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent-soft);
+    }
+    h3 {
+        color: var(--text-strong);
+        font-size: 0.98rem;
+        margin: 4px 0 8px;
+    }
+    .date {
+        font-size: 0.75rem;
+        color: var(--muted);
+    }
+
+    /* Certifications: wide card with a gold accent */
+    .certified {
+        --gold: #fbbf24;
+        flex-direction: row;
+        align-items: center;
+        border-color: rgba(251, 191, 36, 0.35);
+        background: linear-gradient(120deg, rgba(251, 191, 36, 0.08), transparent 55%), var(--surface);
+    }
+    a.certified:hover {
+        border-color: var(--gold);
+        box-shadow: 0 8px 32px -12px rgba(251, 191, 36, 0.35);
+    }
+    .certified img,
+    .certified .seal {
+        flex: 0 0 150px;
+        width: 150px;
+        aspect-ratio: 1;
+        border-bottom: 0;
+        border-right: 1px solid var(--border);
+        background:
+            radial-gradient(circle at 50% 55%, rgba(251, 191, 36, 0.18), transparent 70%),
+            var(--surface-2);
+    }
+    .certified .cert-body {
+        padding: 20px 24px;
+    }
+    .certified h3 {
+        font-size: 1.15rem;
+    }
+    .certified .issuer {
+        color: var(--gold);
+    }
+    .pill {
+        display: inline-block;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #1a1203;
+        background: var(--gold);
+        padding: 2px 10px;
+        border-radius: 99px;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 480px) {
+        .certified {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .certified img,
+        .certified .seal {
+            width: 100%;
+            flex-basis: auto;
+            aspect-ratio: 4 / 3;
+            border-right: 0;
+            border-bottom: 1px solid var(--border);
+        }
+    }
+</style>

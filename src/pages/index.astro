@@ -4,6 +4,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Sidebar from "../components/Sidebar.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import ProjectCard from "../components/ProjectCard.astro";
+import CertificateCard from "../components/CertificateCard.astro";
 import { site } from "../data/site";
 
 const newestFirst = (a: { data: { date: Date } }, b: { data: { date: Date } }) =>
@@ -11,6 +12,8 @@ const newestFirst = (a: { data: { date: Date } }, b: { data: { date: Date } }) =
 
 const achievements = (await getCollection("achievements")).sort(newestFirst);
 const certificates = (await getCollection("certificates")).sort(newestFirst);
+const certifications = certificates.filter((c) => c.data.kind === "certification");
+const badges = certificates.filter((c) => c.data.kind !== "certification");
 // Featured projects first, then newest
 const projects = (await getCollection("projects")).sort(
     (a, b) => Number(b.data.featured) - Number(a.data.featured) || newestFirst(a, b),
@@ -46,37 +49,30 @@ const monthYear = (d: Date) => d.toLocaleDateString("en-US", { month: "short", y
             <section id="certificates">
                 <SectionHeading index="02" title="Certificates" count={certificates.length} />
                 {certificates.length === 0 && <p class="empty mono">// coming soon</p>}
-                <div class="certs">
-                    {
-                        certificates.map((c) => {
-                            const Tag = c.data.url ? "a" : "div";
-                            return (
-                                <Tag
-                                    class="cert reveal"
-                                    href={c.data.url}
-                                    target={c.data.url ? "_blank" : undefined}
-                                    rel={c.data.url ? "noopener" : undefined}
-                                >
-                                    {c.data.image ? (
-                                        <img src={c.data.image} alt={c.data.title} loading="lazy" />
-                                    ) : (
-                                        <div class="seal" aria-hidden="true">
-                                            ✦
-                                        </div>
-                                    )}
-                                    <div class="cert-body">
-                                        <p class="mono issuer">{c.data.issuer}</p>
-                                        <h3>{c.data.title}</h3>
-                                        <p class="mono date">
-                                            {monthYear(c.data.date)}
-                                            {c.data.url && " · verify ↗"}
-                                        </p>
-                                    </div>
-                                </Tag>
-                            );
-                        })
-                    }
-                </div>
+                {
+                    certifications.length > 0 && (
+                        <>
+                            <p class="group mono">
+                                // certifications <span>[{certifications.length}]</span>
+                            </p>
+                            <div class="certs certs-main">
+                                {certifications.map((c) => <CertificateCard cert={c} />)}
+                            </div>
+                        </>
+                    )
+                }
+                {
+                    badges.length > 0 && (
+                        <>
+                            <p class="group mono">
+                                // training badges <span>[{badges.length}]</span>
+                            </p>
+                            <div class="certs">
+                                {badges.map((c) => <CertificateCard cert={c} />)}
+                            </div>
+                        </>
+                    )
+                }
             </section>
 
             <section id="projects">
@@ -187,64 +183,22 @@ const monthYear = (d: Date) => d.toLocaleDateString("en-US", { month: "short", y
     }
 
     /* Certificates */
+    .group {
+        font-size: 0.8rem;
+        color: var(--text-strong);
+        margin: 8px 0 14px;
+    }
+    .group span {
+        color: var(--muted);
+    }
     .certs {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
         gap: 16px;
+        margin-bottom: 36px;
     }
-    .cert {
-        display: flex;
-        flex-direction: column;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        overflow: hidden;
-        transition: border-color 0.25s, transform 0.25s;
-    }
-    a.cert:hover {
-        border-color: var(--accent);
-        transform: translateY(-3px);
-    }
-    .cert img,
-    .seal {
-        aspect-ratio: 4 / 3;
-        width: 100%;
-        object-fit: cover;
-        border-bottom: 1px solid var(--border);
-    }
-    /* Show the whole image, so square badges and landscape certificates both fit */
-    .cert img {
-        object-fit: contain;
-        padding: 12px;
-        background:
-            radial-gradient(circle at 50% 60%, rgba(124, 58, 237, 0.18), transparent 70%),
-            var(--surface-2);
-    }
-    .seal {
-        display: grid;
-        place-items: center;
-        font-size: 2.4rem;
-        color: var(--accent-soft);
-        background:
-            repeating-linear-gradient(45deg, transparent 0 10px, rgba(124, 58, 237, 0.06) 10px 11px),
-            var(--surface-2);
-    }
-    .cert-body {
-        padding: 16px;
-    }
-    .issuer {
-        font-size: 0.72rem;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--accent-soft);
-    }
-    .cert h3 {
-        font-size: 0.98rem;
-        margin: 4px 0 8px;
-    }
-    .date {
-        font-size: 0.75rem;
-        color: var(--muted);
+    .certs-main {
+        grid-template-columns: 1fr;
     }
 
     /* Projects */

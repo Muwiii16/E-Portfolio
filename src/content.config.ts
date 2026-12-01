@@ -43,7 +43,10 @@ const certificates = defineCollection({
     schema: z.object({
         title: z.string(),
         issuer: z.string(),
+        // "certification" = a real exam-based cert (shown highlighted), "badge" = training/course badge
+        kind: z.preprocess((v) => v || 'badge', z.enum(['certification', 'badge'])),
         date: z.coerce.date(),
+        expires: z.preprocess(blank, z.coerce.date().optional()),
         image: optionalText,
         url: optionalText, // verification link, or a file like /certificates/x.pdf
     }),
